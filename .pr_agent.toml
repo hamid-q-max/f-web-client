@@ -4,3 +4,7 @@ jira_base_url = "https://hammerone.atlassian.net"
 [pr_to_ticket]
 default_project_key = "KAN"
 default_base_url = "https://hammerone.atlassian.net"
+
+[review_agent]
+comments_location_policy = "both"
+inline_comments_severity_threshold = 1
