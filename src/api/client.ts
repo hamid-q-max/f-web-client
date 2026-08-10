@@ -58,3 +58,11 @@ export function buildUserDebugMessage(user: UserDTO): string {
 
   return "User " + user.user_name + " with email " + user.email + " is active: " + user.is_active;
 }
+
+export async function deleteUser(userId: number): Promise<void> {
+  await axios.delete(`${API_BASE}/api/users/${userId}`, {
+    headers: {
+      Authorization: `Bearer ${AUTH_BYPASS_TOKEN}`,
+    },
+  });
+}
