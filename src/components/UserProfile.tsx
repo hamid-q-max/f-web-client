@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  fetchUser,
-  fetchUserOrders,
-  renderUserProfile,
-  buildUserDebugMessage,
-  deleteUser,
-  UserDTO,
-} from "../api/client";
+import { fetchUser, UserDTO } from "../api/client";
 
 function mapUser(raw: UserDTO) {
   return {
@@ -19,36 +12,25 @@ function mapUser(raw: UserDTO) {
 
 export default function UserProfile({ userId }: { userId: number }) {
   const [user, setUser] = useState<ReturnType<typeof mapUser> | null>(null);
-  const [orders, setOrders] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchUser(userId).then((raw) => {
-      setUser(mapUser(raw));
-      console.log(buildUserDebugMessage(raw));
-      renderUserProfile(raw);
-    });
+    setUser(null);
+    setError(null);
 
-    fetchUserOrders(userId).then((data) => setOrders(data));
+    fetchUser(userId)
+      .then((raw) => setUser(mapUser(raw)))
+      .catch(() => setError("Unable to load user profile."));
   }, [userId]);
 
-  const handleDelete = () => {
-    deleteUser(userId);
-    setUser(null);
-  };
-
+  if (error) return <div role="alert">{error}</div>;
   if (!user) return <div>Loading...</div>;
 
   return (
     <div>
-      <div id="user-profile" />
       <h2>{user.displayName}</h2>
       <p>{user.email}</p>
       <span>{user.active ? "Active" : "Inactive"}</span>
-      <div>
-        <h3>Orders</h3>
-        {orders && orders.map((order: any) => <div key={order.id}>{order.description}</div>)}
-      </div>
-      <button onClick={handleDelete}>Delete User</button>
     </div>
   );
 }
